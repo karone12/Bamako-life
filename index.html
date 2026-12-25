@@ -1,50 +1,111 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BAMAKO LIFE - Mission 1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>BAMAKO LIFE - Vraie Vie</title>
 <style>
-body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center}
-#jeu{background:#d9a441;display:block;margin:auto;border:3px solid #fff}
-button{font-size:24px;padding:12px 20px;margin:5px;border-radius:10px}
+body{margin:0;font-family:Arial;background:#87CEEB;text-align:center;overflow:hidden}
+#top{background:#111;color:#fff;padding:8px;font-weight:900;font-size:15px}
+canvas{display:block;margin:auto;touch-action:none;background:#87CEEB}
+.btns{display:grid;grid-template-columns:70px 70px 70px;justify-content:center;gap:6px;padding:8px;background:#111}
+button{font-size:26px;padding:12px;border:0;border-radius:14px;background:#FFD700;font-weight:900}
 </style></head><body>
-<h2>🇲🇱 BAMAKO LIFE - Mission 1</h2>
-<p id="texte">Va au Grand Marché porter les bagages !</p>
-<p>💰 Argent : <span id="argent">0</span> FCFA</p>
-<canvas id="jeu" width="360" height="400"></canvas>
-<div>
-<button onclick="bouger(0,-20)">⬆️</button><br>
-<button onclick="bouger(-20,0)">⬅️</button>
-<button onclick="bouger(20,0)">➡️</button><br>
-<button onclick="bouger(0,20)">⬇️</button>
+<div id="top">🇲🇱 BAMAKO LIFE - VRAIE VIE<br>⭐ <span id="score">0</span>/10 ❤️ <span id="vie">3</span> Mission <span id="niv">1</span><br><span id="lieu" style="color:#FFD700">Marche dans Bamako !</span></div>
+<canvas id="c" width="360" height="430"></canvas>
+<div class="btns">
+<span></span><button ontouchstart="k.up=1" ontouchend="k.up=0" onmousedown="k.up=1" onmouseup="k.up=0">⬆️</button><span></span>
+<button ontouchstart="k.left=1" ontouchend="k.left=0" onmousedown="k.left=1" onmouseup="k.left=0">⬅️</button>
+<button ontouchstart="k.down=1" ontouchend="k.down=0" onmousedown="k.down=1" onmouseup="k.down=0">⬇️</button>
+<button ontouchstart="k.right=1" ontouchend="k.right=0" onmousedown="k.right=1" onmouseup="k.right=0">➡️</button>
 </div>
 <script>
-let x=40,y=340,argent=0,etape=0;
-const c=document.getElementById('jeu'),ctx=c.getContext('2d');
-function dessiner(){
- ctx.clearRect(0,0,360,400);
- ctx.fillStyle='#8b5a2b';ctx.fillRect(10,320,80,70);
- ctx.fillStyle='#fff';ctx.fillText('🏠 Chez toi',15,315);
- ctx.fillStyle='#c0392b';ctx.fillRect(260,30,90,80);
- ctx.fillStyle='#fff';ctx.fillText('🛒 Grand Marché',255,25);
- ctx.fillStyle='#2471a3';ctx.fillRect(150,170,70,30);
- ctx.fillStyle='#fff';ctx.fillText('🚌 Sotrama',155,165);
- ctx.font='30px Arial';ctx.fillText('🧑🏾',x,y);
- ctx.font='14px Arial';
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+let p={x:180,y:300},k={},score=0,vie=3,niv=1,t=0,dir=1;
+let star={x:80,y:200};
+let lieux=[
+ {e:'🏪',n:'MARCHÉ',x:35,y:105,c:'#EA580C'},
+ {e:'🛍️',n:'BOUTIQUE',x:125,y:105,c:'#DB2777'},
+ {e:'🍽️',n:'RESTAURANT',x:215,y:105,c:'#16A34A'},
+ {e:'💈',n:'SALON',x:305,y:105,c:'#2563EB'},
+ {e:'🕌',n:'MOSQUÉE',x:35,y:205,c:'#059669'},
+ {e:'🏫',n:'ÉCOLE',x:305,y:205,c:'#7C3AED'},
+ {e:'🏥',n:'HÔPITAL',x:35,y:300,c:'#DC2626'},
+ {e:'🏠',n:'MAISON',x:305,y:300,c:'#92400E'}
+];
+let gens=[];
+let emojis=['🚶🏾‍♀️','🚶🏾','🧕🏾','👩🏾','👨🏾','🧒🏾','👵🏾','🧑🏾'];
+for(let i=0;i<9;i++)gens.push({e:emojis[i%emojis.length],x:Math.random()*340,y:150+Math.random()*190,v:(Math.random()<.5?-1:1)*(0.6+Math.random())});
+let vehicules=[{e:'🚗',x:-60,y:382,v:3},{e:'🏍️',x:420,y:405,v:-4},{e:'🚕',x:-180,y:382,v:2.4}];
+function newStar(){star.x=30+Math.random()*300;star.y=145+Math.random()*200}
+function drawMan(){
+ let bob=Math.sin(t/5)*3,leg=Math.sin(t/4)*10;
+ x.save();x.translate(p.x,p.y+bob);x.scale(dir,1);
+ x.strokeStyle='#1e3a8a';x.lineWidth=9;x.lineCap='round';
+ x.beginPath();x.moveTo(0,18);x.lineTo(-10+leg,42);x.moveTo(0,18);x.lineTo(10-leg,42);x.stroke();
+ x.fillStyle='#fff';x.fillRect(-18+leg,40,16,7);x.fillRect(4-leg,40,16,7);
+ x.fillStyle='#16A34A';x.fillRect(-14,-18,28,38);
+ x.fillStyle='#FFD700';x.fillRect(-14,-18,28,8);x.fillRect(-14,2,28,6);
+ x.strokeStyle='#7c4a21';x.lineWidth=8;
+ x.beginPath();x.moveTo(-12,-10);x.lineTo(-24,10-leg);x.moveTo(12,-10);x.lineTo(24,10+leg);x.stroke();
+ x.fillStyle='#7c4a21';x.beginPath();x.arc(0,-34,16,0,7);x.fill();
+ x.fillStyle='#111';x.beginPath();x.arc(0,-42,16,Math.PI,0);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(6,-34,3,0,7);x.fill();
+ x.fillStyle='#111';x.beginPath();x.arc(7,-34,1.5,0,7);x.fill();
+ x.restore();
+ x.font='bold 13px Arial';x.fillStyle='#DC2626';x.textAlign='center';
+ x.fillText('👇 TOI',p.x,p.y-60);
 }
-function bouger(dx,dy){
- x=Math.max(0,Math.min(330,x+dx));
- y=Math.max(30,Math.min(390,y+dy));
- if(etape==0 && x>250 && y<110){
-   etape=1;argent=1000;
-   document.getElementById('argent').textContent=argent;
-   document.getElementById('texte').textContent='✅ Bagages portés ! +1000 FCFA. Rentre chez ta maman !';
+function loop(){
+ t++;x.clearRect(0,0,360,430);
+ // ciel et soleil
+ x.fillStyle='#87CEEB';x.fillRect(0,0,360,430);
+ x.font='36px Arial';x.textAlign='left';x.fillText('☀️',310,40);x.fillText('☁️',20,40);x.fillText('🌴',165,70);
+ // sol / rue piétonne
+ x.fillStyle='#D6B48C';x.fillRect(0,125,360,245);
+ x.fillStyle='#C2A276';for(let i=0;i<12;i++)x.fillRect(i*32,125,2,245);
+ // lieux
+ lieux.forEach(L=>{
+   x.fillStyle='#FFF7ED';x.fillRect(L.x-38,L.y-48,76,72);
+   x.strokeStyle=L.c;x.lineWidth=3;x.strokeRect(L.x-38,L.y-48,76,72);
+   x.font='34px Arial';x.textAlign='center';x.fillText(L.e,L.x,L.y-8);
+   x.fillStyle=L.c;x.fillRect(L.x-38,L.y+8,76,16);
+   x.fillStyle='#fff';x.font='bold 9px Arial';x.fillText(L.n,L.x,L.y+20);
+   if(Math.abs(p.x-L.x)<48&&Math.abs(p.y-L.y)<55)
+     document.getElementById('lieu').innerText='Tu es devant : '+L.e+' '+L.n;
+ });
+ // étalages marché
+ x.font='24px Arial';x.fillText('🍅🥭🍌',80,165);x.fillText('👗👕👟',250,165);
+ // autres personnes qui marchent
+ gens.forEach(g=>{
+   g.x+=g.v;
+   if(g.x>355)g.x=-15; if(g.x<-15)g.x=355;
+   let bob=Math.abs(Math.sin(t/6+g.x))*4;
+   x.font='34px Arial';x.textAlign='center';
+   x.save();x.translate(g.x,g.y-bob);if(g.v<0)x.scale(-1,1);x.fillText(g.e,0,0);x.restore();
+ });
+ if(k.left){p.x-=4;dir=-1} if(k.right){p.x+=4;dir=1}
+ if(k.up)p.y-=4; if(k.down)p.y+=4;
+ p.x=Math.max(22,Math.min(338,p.x));p.y=Math.max(145,Math.min(360,p.y));
+ // étoile
+ x.font='32px Arial';x.fillText('⭐',star.x,star.y+Math.sin(t/8)*4);
+ if(Math.abs(p.x-star.x)<35&&Math.abs(p.y-star.y)<45){
+   score++;document.getElementById('score').innerText=score;newStar();
+   if(score>=10){niv++;score=0;vehicules.forEach(v=>v.v*=1.2);
+     document.getElementById('niv').innerText=niv;document.getElementById('score').innerText=0;
+     alert('🎉 Mission réussie ! Niveau '+niv)}
  }
- if(etape==1 && x<80 && y>320){
-   etape=2;
-   document.getElementById('texte').textContent='🏆 MISSION 1 TERMINÉE ! Ta maman est fière. Mission 2 bientôt !';
-   alert('🏆 MISSION 1 TERMINÉE !');
- }
- dessiner();
+ // route
+ x.fillStyle='#444';x.fillRect(0,368,360,62);
+ x.fillStyle='#fff';for(let i=0;i<6;i++)x.fillRect(i*65+8,397,36,5);
+ vehicules.forEach(v=>{
+   v.x+=v.v;if(v.x>430)v.x=-70;if(v.x<-80)v.x=420;
+   x.font='40px Arial';x.fillText(v.e,v.x,v.y);
+   if(p.y>345&&Math.abs(p.x-v.x)<38&&Math.abs(p.y+20-v.y)<35){
+     vie--;document.getElementById('vie').innerText=vie;p.x=180;p.y=290;
+     if(vie<=0){alert('💥 Game Over !');vie=3;score=0;niv=1;
+       document.getElementById('vie').innerText=3;document.getElementById('score').innerText=0;document.getElementById('niv').innerText=1}
+   }
+ });
+ drawMan();requestAnimationFrame(loop);
 }
-dessiner();
+newStar();loop();
 </script></body></html>
