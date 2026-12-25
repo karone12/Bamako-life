@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAMAKO LIFE - Mission 1</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center}
+#jeu{background:#d9a441;display:block;margin:auto;border:3px solid #fff}
+button{font-size:24px;padding:12px 20px;margin:5px;border-radius:10px}
+</style></head><body>
+<h2>🇲🇱 BAMAKO LIFE - Mission 1</h2>
+<p id="texte">Va au Grand Marché porter les bagages !</p>
+<p>💰 Argent : <span id="argent">0</span> FCFA</p>
+<canvas id="jeu" width="360" height="400"></canvas>
+<div>
+<button onclick="bouger(0,-20)">⬆️</button><br>
+<button onclick="bouger(-20,0)">⬅️</button>
+<button onclick="bouger(20,0)">➡️</button><br>
+<button onclick="bouger(0,20)">⬇️</button>
+</div>
+<script>
+let x=40,y=340,argent=0,etape=0;
+const c=document.getElementById('jeu'),ctx=c.getContext('2d');
+function dessiner(){
+ ctx.clearRect(0,0,360,400);
+ ctx.fillStyle='#8b5a2b';ctx.fillRect(10,320,80,70);
+ ctx.fillStyle='#fff';ctx.fillText('🏠 Chez toi',15,315);
+ ctx.fillStyle='#c0392b';ctx.fillRect(260,30,90,80);
+ ctx.fillStyle='#fff';ctx.fillText('🛒 Grand Marché',255,25);
+ ctx.fillStyle='#2471a3';ctx.fillRect(150,170,70,30);
+ ctx.fillStyle='#fff';ctx.fillText('🚌 Sotrama',155,165);
+ ctx.font='30px Arial';ctx.fillText('🧑🏾',x,y);
+ ctx.font='14px Arial';
+}
+function bouger(dx,dy){
+ x=Math.max(0,Math.min(330,x+dx));
+ y=Math.max(30,Math.min(390,y+dy));
+ if(etape==0 && x>250 && y<110){
+   etape=1;argent=1000;
+   document.getElementById('argent').textContent=argent;
+   document.getElementById('texte').textContent='✅ Bagages portés ! +1000 FCFA. Rentre chez ta maman !';
+ }
+ if(etape==1 && x<80 && y>320){
+   etape=2;
+   document.getElementById('texte').textContent='🏆 MISSION 1 TERMINÉE ! Ta maman est fière. Mission 2 bientôt !';
+   alert('🏆 MISSION 1 TERMINÉE !');
+ }
+ dessiner();
+}
+dessiner();
+</script></body></html>
