@@ -1,110 +1,157 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>BAMAKO LIFE 3D</title>
+<title>BAMAKO ACI 2000</title>
 <style>
-body{margin:0;overflow:hidden;font-family:Arial;background:#87CEEB}
-#top{position:fixed;top:0;left:0;right:0;background:rgba(0,0,0,.75);color:#fff;padding:10px;text-align:center;font-weight:900;z-index:5}
+*{user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;overflow:hidden;font-family:Arial}
+#top{position:fixed;top:0;left:0;right:0;background:rgba(0,0,0,.65);color:#fff;padding:12px;text-align:center;font-weight:900;z-index:5}
 .btns{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:64px 64px 64px;gap:6px;z-index:5}
-button{font-size:26px;padding:14px;border:0;border-radius:16px;background:rgba(255,215,0,.92);font-weight:900}
+button{font-size:26px;padding:14px;border:0;border-radius:16px;background:rgba(255,215,0,.95)}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-</head><body>
-<div id="top">🇲🇱 BAMAKO LIFE 3D<br><span style="color:#FFD700">💰 75 000 F &nbsp; ⚡ 100% &nbsp; 🏠 Loyer 17 500 F</span></div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script></head><body>
+<div id="top">🇲🇱 BAMAKO - ACI 2000<br><span id="txt" style="color:#FFD700">Chargement...</span></div>
 <div class="btns"><span></span>
-<button ontouchstart="k.up=1" ontouchend="k.up=0" onmousedown="k.up=1" onmouseup="k.up=0">⬆️</button><span></span>
-<button ontouchstart="k.left=1" ontouchend="k.left=0" onmousedown="k.left=1" onmouseup="k.left=0">⬅️</button>
-<button ontouchstart="k.down=1" ontouchend="k.down=0" onmousedown="k.down=1" onmouseup="k.down=0">⬇️</button>
-<button ontouchstart="k.right=1" ontouchend="k.right=0" onmousedown="k.right=1" onmouseup="k.right=0">➡️</button></div>
-<script>
-let k={},scene=new THREE.Scene();scene.background=new THREE.Color(0x87CEEB);
-scene.fog=new THREE.Fog(0x87CEEB,40,110);
-let camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
+<button ontouchstart="k.up=1" ontouchend="k.up=0">⬆️</button><span></span>
+<button ontouchstart="k.left=1" ontouchend="k.left=0">⬅️</button>
+<button ontouchstart="k.down=1" ontouchend="k.down=0">⬇️</button>
+<button ontouchstart="k.right=1" ontouchend="k.right=0">➡️</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+window.k={};
+let scene=new THREE.Scene();
+scene.background=new THREE.Color(0x3a7bd5);
+scene.fog=new THREE.Fog(0x87a8d8,60,180);
+let camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,400);
 let renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x8B7355,1));
-let sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(20,30,10);scene.add(sun);
+renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x3a5f2a,1.3));
+let sun=new THREE.DirectionalLight(0xffe0b3,2.4);sun.position.set(-30,40,-20);sun.castShadow=true;scene.add(sun);
+
 function box(w,h,d,c,x,y,z,parent){
- let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));
- m.position.set(x,y,z);(parent||scene).add(m);return m;
+ let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
 }
-let sol=new THREE.Mesh(new THREE.PlaneGeometry(120,160),new THREE.MeshLambertMaterial({color:0xB5651D}));
-sol.rotation.x=-Math.PI/2;scene.add(sol);
-box(10,.08,160,0x333333,7,.04,0);
-for(let z=-75;z<80;z+=6)box(.35,.1,3,0xffffff,7,.09,z);
-function batiment(nom,couleur,x,z){
- let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- box(9,6,7,couleur,0,3,0,g);box(9.6,.5,7.6,0x8B4513,0,6.2,0,g);
- box(2,3.2,.2,0x222222,0,1.6,3.6,g);box(1.6,1.6,.2,0x87CEEB,-2.6,3.8,3.6,g);box(1.6,1.6,.2,0x87CEEB,2.6,3.8,3.6,g);
- let cv=document.createElement('canvas');cv.width=512;cv.height=96;
- let ctx=cv.getContext('2d');ctx.fillStyle='#111';ctx.fillRect(0,0,512,96);
- ctx.fillStyle='#FFD700';ctx.font='bold 52px Arial';ctx.textAlign='center';ctx.fillText(nom,256,64);
- let sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
- sign.position.set(0,5.2,3.65);g.add(sign);
- if(x>0)g.rotation.y=-Math.PI/2;else g.rotation.y=Math.PI/2;
+// Collines au fond comme sur la vidéo
+for(let i=0;i<5;i++){
+ let h=new THREE.Mesh(new THREE.SphereGeometry(55,16,10),new THREE.MeshStandardMaterial({color:0x4a6b8a}));
+ h.position.set(-90+i*45,-38,-145);h.scale.y=.55;scene.add(h);
 }
-batiment('MARCHÉ',0xF59E0B,-11,-18);batiment('BOUTIQUE',0xEC4899,-11,-4);
-batiment('GARGOTTE',0x22C55E,-11,10);batiment('MOSQUÉE',0xF5F5DC,20,-12);
-batiment('SALON',0x3B82F6,20,2);batiment('MAISON',0xD6B48C,20,16);
-for(let i=0;i<10;i++){
- let x=i%2?-4:15,z=-35+i*8;
- box(.35,5,.35,0x8B4513,x,2.5,z);
- let f=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshLambertMaterial({color:0x16A34A}));
- f.position.set(x,5.6,z);f.scale.y=.55;scene.add(f);
+// Nuages
+for(let i=0;i<18;i++){
+ let n=new THREE.Mesh(new THREE.SphereGeometry(6+Math.random()*7,10,8),
+  new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.85}));
+ n.position.set(-90+Math.random()*180,38+Math.random()*14,-60-Math.random()*80);
+ n.scale.y=.35;scene.add(n);
 }
-function personnage(couleur){
- let g=new THREE.Group();
- let tete=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshLambertMaterial({color:0x7c4a21}));
- tete.position.y=1.72;g.add(tete);
- box(.68,.16,.68,0x111111,0,1.98,0,g);
- box(.72,.85,.42,couleur,0,1.12,0,g);
- let brasG=box(.2,.75,.2,0x7c4a21,-.48,1.12,0,g),brasD=box(.2,.75,.2,0x7c4a21,.48,1.12,0,g);
- let jambeG=box(.26,.78,.26,0x1e3a8a,-.2,.38,0,g),jambeD=box(.26,.78,.26,0x1e3a8a,.2,.38,0,g);
- g.userData={brasG:brasG,brasD:brasD,jambeG:jambeG,jambeD:jambeD};scene.add(g);return g;
-}
-let joueur=personnage(0x16A34A);joueur.position.set(-2,0,18);
-let gens=[];
-[0xDC2626,0x2563EB,0xDB2777,0x7C3AED,0xEA580C,0x0891B2].forEach(function(c,i){
- let g=personnage(c);g.position.set(-3+(i%3)*2.5,0,-28+i*9);
- gens.push({g:g,v:i%2?.035:-.035});
-});
-let sotrama=new THREE.Group();scene.add(sotrama);
-box(2.4,2.2,6,0x16A34A,0,1.5,0,sotrama);box(2.45,.7,6.05,0xFFD700,0,2.1,0,sotrama);
-box(2.2,.8,.15,0x87CEEB,0,1.9,3.05,sotrama);
-[[-1.1,2],[1.1,2],[-1.1,-2],[1.1,-2]].forEach(function(p){
- let r=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.3,16),new THREE.MeshLambertMaterial({color:0x111111}));
- r.rotation.z=Math.PI/2;r.position.set(p[0],.45,p[1]);sotrama.add(r);
-});
-sotrama.position.set(9.5,0,-50);
-let angle=Math.PI,t=0;
-function animerPerso(g,marche,ph){
- let s=marche?Math.sin(t*.25+ph)*.65:0;
- g.userData.jambeG.rotation.x=s;g.userData.jambeD.rotation.x=-s;
- g.userData.brasG.rotation.x=-s;g.userData.brasD.rotation.x=s;
-}
-function loop(){
- requestAnimationFrame(loop);t++;
- let bouge=false;
- if(k.left){angle+=.045;bouge=true} if(k.right){angle-=.045;bouge=true}
- if(k.up||k.down){
-  let v=k.up?.13:-.09;
-  joueur.position.x+=Math.sin(angle)*v;
-  joueur.position.z+=Math.cos(angle)*v;bouge=true;
+// Sol vert + grande avenue ACI
+let sol=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x4e9a3d}));
+sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;scene.add(sol);
+box(14,.08,220,0x2f2f2f,0,.04,0);
+box(2,.1,220,0x5cb85c,0,.06,0);
+for(let z=-105;z<110;z+=7){box(.35,.12,3.5,0xffffff,-3.6,.1,z);box(.35,.12,3.5,0xffffff,3.6,.1,z)}
+
+// Texture fenêtres immeuble
+function textureImmeuble(couleur){
+ let cv=document.createElement('canvas');cv.width=256;cv.height=256;
+ let ctx=cv.getContext('2d');ctx.fillStyle=couleur;ctx.fillRect(0,0,256,256);
+ for(let y=18;y<240;y+=34)for(let x=16;x<240;x+=36){
+  ctx.fillStyle=Math.random()>.25?'#1c2f45':'#9fd4ff';ctx.fillRect(x,y,22,20);
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x,y+22,22,3);
  }
- joueur.position.x=Math.max(-6,Math.min(14,joueur.position.x));
- joueur.position.z=Math.max(-38,Math.min(38,joueur.position.z));
- joueur.rotation.y=angle;animerPerso(joueur,bouge,0);
- gens.forEach(function(o,i){
+ return new THREE.CanvasTexture(cv);
+}
+// Immeubles ACI blancs/beiges + panneaux solaires
+let couleurs=['#f2efe9','#e8ddc8','#ffffff','#d9c7a7','#e6e6e6'];
+for(let i=0;i<26;i++){
+ let cote=i%2?-1:1;
+ let x=cote*(18+Math.random()*22),z=-85+Math.floor(i/2)*14+Math.random()*5;
+ if(Math.abs(z-18)<10&&cote<0)continue;
+ let h=10+Math.random()*16,w=11+Math.random()*7,d=10+Math.random()*6;
+ let mat=new THREE.MeshStandardMaterial({map:textureImmeuble(couleurs[i%5])});
+ let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ box(w+.4,.5,d+.4,0x8a7a63,x,h+.25,z);
+ if(i%2===0){ // panneaux solaires bleus comme la vidéo
+  let p=box(w*.85,.18,d*.8,0x144a9e,x,h+.65,z);p.rotation.x=.12;
+  for(let s=-2;s<=2;s++)box(.12,.22,d*.8,0x9fd4ff,x+s*w*.18,h+.68,z);
+ }
+}
+// Terrain de tennis vert
+box(16,.15,24,0x1f8a4c,-20,.1,18);
+box(13,.18,21,0x2eaa5e,-20,.12,18);
+box(13,.2,.25,0xffffff,-20,.15,18);
+box(.25,.2,21,0xffffff,-20,.15,18);
+box(13,1,.15,0x222222,-20,.7,18);
+
+// Arbres partout
+for(let i=0;i<60;i++){
+ let x=(Math.random()-.5)*90;if(Math.abs(x)<10)x+=x<0?-10:10;
+ let z=(Math.random()-.5)*180;
+ box(.35,3.5,.35,0x6b4423,x,1.7,z);
+ let f=new THREE.Mesh(new THREE.SphereGeometry(1.8+Math.random(),10,8),
+  new THREE.MeshStandardMaterial({color:0x2e8b3a}));
+ f.position.set(x,4.6,z);f.castShadow=true;scene.add(f);
+}
+// Voitures sur l'avenue
+let voitures=[];
+[0xffffff,0x222222,0xc0c0c0,0x2563eb,0xdc2626,0x16a34a].forEach(function(c,i){
+ let g=new THREE.Group();scene.add(g);
+ box(2,.7,4.2,c,0,.65,0,g);box(1.8,.65,2.2,0x1c2f45,0,1.25,-.2,g);
+ g.position.set(i%2?4.2:-4.2,0,-80+i*28);
+ if(i%2===0)g.rotation.y=Math.PI;
+ voitures.push({g:g,v:i%2?.45:-.45});
+});
+// Panneau ACI 2000
+let cv=document.createElement('canvas');cv.width=512;cv.height=110;
+let ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,512,110);
+ctx.fillStyle='#111';ctx.font='bold 52px Arial';ctx.textAlign='center';ctx.fillText('Bamako 🇲🇱 ACI 2000',256,70);
+let panneau=new THREE.Mesh(new THREE.PlaneGeometry(12,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
+panneau.position.set(0,7,42);panneau.rotation.y=Math.PI;scene.add(panneau);
+box(.4,7,.4,0x555555,-5,3.5,42);box(.4,7,.4,0x555555,5,3.5,42);
+
+// Vrai personnage
+let joueur,mixer,actions={},actuel,angle=Math.PI;
+new GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',function(gltf){
+ joueur=gltf.scene;joueur.position.set(0,0,35);
+ joueur.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ scene.add(joueur);
+ mixer=new THREE.AnimationMixer(joueur);
+ gltf.animations.forEach(a=>actions[a.name]=mixer.clipAction(a));
+ actuel=actions['idle'];actuel.play();
+ document.getElementById('txt').textContent='✅ ACI 2000 chargé ! Cours ⬆️';
+});
+function jouer(nom){
+ if(!actions[nom]||actuel===actions[nom])return;
+ actuel.fadeOut(.2);actuel=actions[nom];actuel.reset().fadeIn(.2).play();
+}
+let clock=new THREE.Clock();
+function loop(){
+ requestAnimationFrame(loop);
+ let dt=clock.getDelta();if(mixer)mixer.update(dt);
+ voitures.forEach(function(o){
   o.g.position.z+=o.v;
-  if(o.g.position.z>38)o.v=-Math.abs(o.v);
-  if(o.g.position.z<-38)o.v=Math.abs(o.v);
-  o.g.rotation.y=o.v>0?0:Math.PI;animerPerso(o.g,true,i*2);
+  if(o.g.position.z>105)o.g.position.z=-105;
+  if(o.g.position.z<-105)o.g.position.z=105;
  });
- sotrama.position.z+=.28;if(sotrama.position.z>55)sotrama.position.z=-55;
- camera.position.set(joueur.position.x-Math.sin(angle)*8,4.5,joueur.position.z-Math.cos(angle)*8);
- camera.lookAt(joueur.position.x,1.6,joueur.position.z);
+ if(joueur){
+  if(k.left)angle+=.05;
+  if(k.right)angle-=.05;
+  if(k.up){joueur.position.x+=Math.sin(angle)*.16;joueur.position.z+=Math.cos(angle)*.16;jouer('run')}
+  else if(k.down){joueur.position.x-=Math.sin(angle)*.08;joueur.position.z-=Math.cos(angle)*.08;jouer('walk')}
+  else jouer('idle');
+  joueur.position.x=Math.max(-42,Math.min(42,joueur.position.x));
+  joueur.position.z=Math.max(-90,Math.min(48,joueur.position.z));
+  joueur.rotation.y=angle;
+  camera.position.set(joueur.position.x-Math.sin(angle)*8,4.2,joueur.position.z-Math.cos(angle)*8);
+  camera.lookAt(joueur.position.x,1.6,joueur.position.z);
+ }
  renderer.render(scene,camera);
 }
 loop();
-addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
