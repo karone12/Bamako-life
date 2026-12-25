@@ -37,26 +37,22 @@ function box(w,h,d,c,x,y,z,parent){
  let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
 }
-// Collines au fond comme sur la vidéo
 for(let i=0;i<5;i++){
  let h=new THREE.Mesh(new THREE.SphereGeometry(55,16,10),new THREE.MeshStandardMaterial({color:0x4a6b8a}));
  h.position.set(-90+i*45,-38,-145);h.scale.y=.55;scene.add(h);
 }
-// Nuages
 for(let i=0;i<18;i++){
  let n=new THREE.Mesh(new THREE.SphereGeometry(6+Math.random()*7,10,8),
   new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.85}));
  n.position.set(-90+Math.random()*180,38+Math.random()*14,-60-Math.random()*80);
  n.scale.y=.35;scene.add(n);
 }
-// Sol vert + grande avenue ACI
 let sol=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x4e9a3d}));
 sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;scene.add(sol);
 box(14,.08,220,0x2f2f2f,0,.04,0);
 box(2,.1,220,0x5cb85c,0,.06,0);
 for(let z=-105;z<110;z+=7){box(.35,.12,3.5,0xffffff,-3.6,.1,z);box(.35,.12,3.5,0xffffff,3.6,.1,z)}
 
-// Texture fenêtres immeuble
 function textureImmeuble(couleur){
  let cv=document.createElement('canvas');cv.width=256;cv.height=256;
  let ctx=cv.getContext('2d');ctx.fillStyle=couleur;ctx.fillRect(0,0,256,256);
@@ -66,7 +62,6 @@ function textureImmeuble(couleur){
  }
  return new THREE.CanvasTexture(cv);
 }
-// Immeubles ACI blancs/beiges + panneaux solaires
 let couleurs=['#f2efe9','#e8ddc8','#ffffff','#d9c7a7','#e6e6e6'];
 for(let i=0;i<26;i++){
  let cote=i%2?-1:1;
@@ -77,19 +72,17 @@ for(let i=0;i<26;i++){
  let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
  b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
  box(w+.4,.5,d+.4,0x8a7a63,x,h+.25,z);
- if(i%2===0){ // panneaux solaires bleus comme la vidéo
+ if(i%2===0){
   let p=box(w*.85,.18,d*.8,0x144a9e,x,h+.65,z);p.rotation.x=.12;
   for(let s=-2;s<=2;s++)box(.12,.22,d*.8,0x9fd4ff,x+s*w*.18,h+.68,z);
  }
 }
-// Terrain de tennis vert
 box(16,.15,24,0x1f8a4c,-20,.1,18);
 box(13,.18,21,0x2eaa5e,-20,.12,18);
 box(13,.2,.25,0xffffff,-20,.15,18);
 box(.25,.2,21,0xffffff,-20,.15,18);
 box(13,1,.15,0x222222,-20,.7,18);
 
-// Arbres partout
 for(let i=0;i<60;i++){
  let x=(Math.random()-.5)*90;if(Math.abs(x)<10)x+=x<0?-10:10;
  let z=(Math.random()-.5)*180;
@@ -98,7 +91,6 @@ for(let i=0;i<60;i++){
   new THREE.MeshStandardMaterial({color:0x2e8b3a}));
  f.position.set(x,4.6,z);f.castShadow=true;scene.add(f);
 }
-// Voitures sur l'avenue
 let voitures=[];
 [0xffffff,0x222222,0xc0c0c0,0x2563eb,0xdc2626,0x16a34a].forEach(function(c,i){
  let g=new THREE.Group();scene.add(g);
@@ -107,15 +99,13 @@ let voitures=[];
  if(i%2===0)g.rotation.y=Math.PI;
  voitures.push({g:g,v:i%2?.45:-.45});
 });
-// Panneau ACI 2000
 let cv=document.createElement('canvas');cv.width=512;cv.height=110;
 let ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,512,110);
-ctx.fillStyle='#111';ctx.font='bold 52px Arial';ctx.textAlign='center';ctx.fillText('Bamako 🇲🇱 ACI 2000',256,70);
+ctx.fillStyle='#111';ctx.font='bold 52px Arial';ctx.textAlign='center';ctx.fillText('Bamako ACI 2000',256,70);
 let panneau=new THREE.Mesh(new THREE.PlaneGeometry(12,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
 panneau.position.set(0,7,42);panneau.rotation.y=Math.PI;scene.add(panneau);
 box(.4,7,.4,0x555555,-5,3.5,42);box(.4,7,.4,0x555555,5,3.5,42);
 
-// Vrai personnage
 let joueur,mixer,actions={},actuel,angle=Math.PI;
 new GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',function(gltf){
  joueur=gltf.scene;joueur.position.set(0,0,35);
